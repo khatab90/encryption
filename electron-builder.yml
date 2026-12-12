@@ -1,0 +1,19 @@
+appId: iq.edu.uomustansiriyah.chacha20
+productName: ChaCha20-Poly1305 Encryption System
+copyright: Mustansiriyah University - College of Engineering
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+asar: true
+afterPack: scripts/after-pack.cjs
+win:
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  target:
+    - target: dir
+      arch: [x64]
+portable:
+  artifactName: ChaCha20-Encryption-Portable-${version}.exe
