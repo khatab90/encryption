@@ -8,8 +8,9 @@ Supervisor: Prof. Dr. Mahmood Zaki Abdullah
 
 ## Download
 
-Get the Windows installer from the [latest release](https://github.com/khatab90/encryption/releases/latest)
-(`ChaCha20-Encryption-Setup-1.0.0.exe`). It adds a desktop and Start-menu shortcut and an entry in
+Download the Windows installer:
+[ChaCha20-Encryption-Setup-1.0.0.exe](https://github.com/khatab90/encryption/raw/download/ChaCha20-Encryption-Setup-1.0.0.exe)
+(kept on the separate `download` branch so the source tree stays clean). It adds a desktop and Start-menu shortcut and an entry in
 "Apps & features" for uninstalling. Windows may show a SmartScreen warning because the app is not code-signed:
 choose **More info → Run anyway**.
 
