@@ -197,7 +197,7 @@ export function ProjectInfoSheet() {
             >
               <Avatar initials={supervisor.initials} size="lg" tone="blue" />
               <div>
-                <p className={cn("text-lg font-semibold", isDark ? "text-white" : "text-gray-900")}>{supervisor.name}</p>
+                <p className={cn("text-lg font-semibold", isDark ? "text-white" : "text-gray-900")} dir="ltr">{supervisor.name}</p>
                 <p className={cn("text-sm", isDark ? "text-slate-400" : "text-slate-500")}>{university}</p>
               </div>
             </motion.div>

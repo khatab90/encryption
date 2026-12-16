@@ -3,8 +3,8 @@ export const PROJECT_INFO = {
   university: "جامعة المستنصرية",
   college: "كلية الهندسة",
   supervisor: {
-    name: "علي مجيد محمد",
-    initials: "ع",
+    name: "Dr. Ali Majeed Mohammed",
+    initials: "AM",
   },
   students: [
     { name: "غيث فاضل عبد", initials: "غ" },
