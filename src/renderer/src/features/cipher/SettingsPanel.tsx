@@ -22,7 +22,7 @@ import {
 } from "@/lib/styles";
 import { KeyStrengthMeter } from "./KeyStrengthMeter";
 import type { CipherSession } from "./useCipherSession";
-import { APPEAR, EASE_OUT, iconSpin, MODE_FADE } from "@/lib/motion";
+import { afterLaunch, APPEAR, EASE_OUT, fieldEnter, iconSpin, modeContent, modeHeader } from "@/lib/motion";
 
 interface SettingsPanelProps {
   session: CipherSession;
@@ -54,10 +54,7 @@ export function SettingsPanel({ session, onOpenPasswordKey }: SettingsPanelProps
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={session.mode}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={MODE_FADE}
+          {...modeHeader}
           className={cn(
             "text-white px-6 py-4 flex items-center justify-center relative overflow-hidden",
             isEncrypt ? ENCRYPT_HEADER : DECRYPT_HEADER,
@@ -70,16 +67,10 @@ export function SettingsPanel({ session, onOpenPasswordKey }: SettingsPanelProps
       </AnimatePresence>
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={session.mode}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={MODE_FADE}
-          className="p-5 space-y-4"
-        >
+        <motion.div key={session.mode} {...modeContent} className="p-5 space-y-4">
           {/* Key */}
           <Field
+            delay={0.1}
             label={
               <>
                 مفتاح التشفير <span className="opacity-60 text-xs">(32 بايت)</span>
@@ -165,6 +156,7 @@ export function SettingsPanel({ session, onOpenPasswordKey }: SettingsPanelProps
 
           {/* Nonce */}
           <Field
+            delay={0.18}
             label={
               <span dir="ltr">
                 Nonce <span className="opacity-60 text-xs">(12 بايت)</span>
@@ -198,6 +190,7 @@ export function SettingsPanel({ session, onOpenPasswordKey }: SettingsPanelProps
 
           {/* Associated data */}
           <Field
+            delay={0.26}
             label={
               <>
                 البيانات المرتبطة <span className="opacity-60 text-xs">(اختياري)</span>
@@ -216,6 +209,7 @@ export function SettingsPanel({ session, onOpenPasswordKey }: SettingsPanelProps
           {/* Auth tag (decryption only) */}
           {!isEncrypt && (
             <Field
+              delay={0.34}
               label={
                 <span dir="ltr">
                   Authentication Tag <span className="opacity-60 text-xs">(للتحقق)</span>
@@ -319,10 +313,11 @@ export function SettingsPanel({ session, onOpenPasswordKey }: SettingsPanelProps
   );
 }
 
-function Field({ label, action, children }: { label: ReactNode; action?: ReactNode; children: ReactNode }) {
+function Field({ label, action, children, delay }: { label: ReactNode; action?: ReactNode; children: ReactNode; delay: number }) {
   const { isDark } = useTheme();
+  const enter = fieldEnter(delay);
   return (
-    <div className="space-y-2">
+    <motion.div className="space-y-2" {...enter} initial={afterLaunch(enter.initial)}>
       <div className="flex items-center justify-between min-h-7">
         <label className={labelClass(isDark)} dir="rtl">
           {label}
@@ -330,7 +325,7 @@ function Field({ label, action, children }: { label: ReactNode; action?: ReactNo
         {action && <div className="flex items-center gap-2">{action}</div>}
       </div>
       {children}
-    </div>
+    </motion.div>
   );
 }
 

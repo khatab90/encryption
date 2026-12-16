@@ -19,7 +19,7 @@ import {
 } from "@/lib/styles";
 import type { CipherSession } from "./useCipherSession";
 import type { DataKind, SelectedInput } from "./types";
-import { APPEAR, MODE_FADE, spring } from "@/lib/motion";
+import { afterLaunch, APPEAR, modeHeader, modeSlide, spring } from "@/lib/motion";
 
 export function InputPanel({ session }: { session: CipherSession }) {
   const { isDark } = useTheme();
@@ -50,10 +50,7 @@ export function InputPanel({ session }: { session: CipherSession }) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={session.mode}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={MODE_FADE}
+          {...modeHeader}
           className={cn(
             "text-white px-6 py-4 flex items-center justify-center relative overflow-hidden shrink-0",
             isEncrypt ? ENCRYPT_HEADER : DECRYPT_HEADER,
@@ -90,14 +87,7 @@ export function InputPanel({ session }: { session: CipherSession }) {
 
           <TabsContent value="text" className="flex-1 flex flex-col mt-0 min-h-0">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={session.mode}
-                className="flex-1 flex flex-col min-h-0"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={MODE_FADE}
-              >
+              <motion.div key={session.mode} className="flex-1 flex flex-col min-h-0" {...modeSlide(isEncrypt)}>
                 <label className={cn("mb-2", labelClass(isDark))} dir="rtl">
                   {isEncrypt ? "أدخل النص المراد تشفيره:" : "أدخل النص المراد فك تشفيره:"}
                 </label>
@@ -266,7 +256,7 @@ function FilePickerTab({
         renderSelected(selected)
       ) : (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={afterLaunch({ opacity: 0 })}
           animate={{ opacity: 1 }}
           transition={APPEAR}
           className={cn(

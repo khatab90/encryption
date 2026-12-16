@@ -3,8 +3,8 @@ export const PROJECT_INFO = {
   university: "جامعة المستنصرية",
   college: "كلية الهندسة",
   supervisor: {
-    name: "Prof. Dr. Mahmood Zaki Abdullah",
-    initials: "MZ",
+    name: "علي مجيد محمد",
+    initials: "ع",
   },
   students: [
     { name: "غيث فاضل عبد", initials: "غ" },

@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { installViewportFit } from "./lib/viewport-fit";
+import { markLaunched } from "./lib/motion";
 import "./styles/index.css";
 
 // Apply the saved theme before the first paint to avoid a light flash in dark mode.
@@ -25,3 +26,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </ThemeProvider>
   </React.StrictMode>,
 );
+
+markLaunched();

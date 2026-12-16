@@ -4,7 +4,7 @@ Windows desktop application for authenticated encryption of text, images and fil
 **ChaCha20-Poly1305 (RFC 8439)**, including PBKDF2 password-based keys and Diffie-Hellman key exchange.
 
 Mustansiriyah University — College of Engineering
-Supervisor: Prof. Dr. Mahmood Zaki Abdullah
+Supervisor: علي مجيد محمد (Ali Majeed Mohammed)
 
 ## Download
 

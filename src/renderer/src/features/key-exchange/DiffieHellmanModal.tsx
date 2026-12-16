@@ -9,7 +9,7 @@ import { toErrorMessage } from "@/core/errors";
 import { useCopy } from "@/hooks/useCopy";
 import { useTheme } from "@/theme/ThemeProvider";
 import { cn } from "@/lib/cn";
-import { APPEAR, POP } from "@/lib/motion";
+import { APPEAR } from "@/lib/motion";
 import { HexField } from "./HexField";
 
 interface DiffieHellmanModalProps {
@@ -79,7 +79,7 @@ export function DiffieHellmanModal({ isOpen, onClose, onSharedKey }: DiffieHellm
       <DialogContent
         onOpenAutoFocus={(e) => e.preventDefault()}
         className={cn(
-          "sm:max-w-[37.5rem] max-h-[92vh] flex flex-col gap-0 p-0 overflow-hidden rounded-3xl border-none shadow-2xl [&>button]:hidden",
+          "w-[95vw] sm:max-w-[76rem] max-h-[94vh] flex flex-col gap-0 p-0 overflow-hidden rounded-3xl border-none shadow-2xl [&>button]:hidden",
           isDark ? "bg-[#070e1c] text-white" : "bg-white text-slate-900",
         )}
         style={{
@@ -102,12 +102,12 @@ export function DiffieHellmanModal({ isOpen, onClose, onSharedKey }: DiffieHellm
         >
           <div className="header-grid absolute inset-0 pointer-events-none opacity-60" />
           <div className="flex items-center gap-3 relative z-10">
-            <motion.div className="p-2 rounded-xl bg-white/15" transition={POP}>
+            <div className="p-2 rounded-xl bg-white/15">
               <Lock className="h-5 w-5 text-white" />
-            </motion.div>
+            </div>
             <DialogTitle className="text-white tracking-wide text-[1.05rem]">التبادل الآمن للمفاتيح — Diffie-Hellman</DialogTitle>
           </div>
-          <motion.div transition={APPEAR} className="relative z-10">
+          <div className="relative z-10">
             <Button
               variant="ghost"
               size="icon"
@@ -116,7 +116,7 @@ export function DiffieHellmanModal({ isOpen, onClose, onSharedKey }: DiffieHellm
             >
               <CloseIcon className="h-4 w-4" />
             </Button>
-          </motion.div>
+          </div>
         </div>
 
         {/* Formula banner */}
@@ -142,134 +142,140 @@ export function DiffieHellmanModal({ isOpen, onClose, onSharedKey }: DiffieHellm
                 K = Y′^X mod p
               </code>
             </span>
-            <span className="opacity-70 basis-full text-center">
+            <span className="opacity-50">|</span>
+            <span className="opacity-70">
               كل القيم: 32 بايت <bdi>(Hex)</bdi>
             </span>
           </div>
         </div>
 
         {/* Body */}
-        <div className="p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
-          <SectionCard title="المعاملات العامة المشتركة" icon={<ArrowLeftRight className="h-4 w-4" />}>
-            <HexField
-              label="الرقم الأولي (p)"
-              sublabel="32 بايت"
-              value={p}
-              onChange={setP}
-              placeholder="عدد أولي آمن — اضغط توليد"
-              onGenerate={() => setP(generatePrime())}
-            />
-            <HexField
-              label="الجذر الأولي (a)"
-              sublabel="32 بايت"
-              value={a}
-              onChange={setA}
-              placeholder="مولِّد للزمرة — اضغط توليد بعد p"
-              onGenerate={() => withPrime((prime) => setA(generateBase(prime)))}
-            />
-          </SectionCard>
+        <div className="p-5 grid grid-cols-2 gap-4 items-stretch overflow-y-auto flex-1 min-h-0">
+          {/* Column 1: shared parameters + my private key */}
+          <div className="flex flex-col gap-4">
+            <SectionCard title="المعاملات العامة المشتركة" icon={<ArrowLeftRight className="h-4 w-4" />}>
+              <HexField
+                label="الرقم الأولي (p)"
+                sublabel="32 بايت"
+                value={p}
+                onChange={setP}
+                placeholder="عدد أولي آمن — اضغط توليد"
+                onGenerate={() => setP(generatePrime())}
+              />
+              <HexField
+                label="الجذر الأولي (a)"
+                sublabel="32 بايت"
+                value={a}
+                onChange={setA}
+                placeholder="مولِّد للزمرة — اضغط توليد بعد p"
+                onGenerate={() => withPrime((prime) => setA(generateBase(prime)))}
+              />
+            </SectionCard>
 
-          <SectionCard title="مفتاحي الخاص السري" icon={<Lock className="h-4 w-4" />}>
-            <HexField
-              label="المفتاح السري (X)"
-              sublabel="32 بايت — لا تشاركه أحداً"
-              value={x}
-              onChange={setX}
-              placeholder="أدخل مفتاحك السري (Hex) أو اضغط توليد"
-              onGenerate={() => withPrime((prime) => setX(generatePrivateKey(prime)))}
-            />
-          </SectionCard>
+            <SectionCard title="مفتاحي الخاص السري" icon={<Lock className="h-4 w-4" />}>
+              <HexField
+                label="المفتاح السري (X)"
+                sublabel="32 بايت — لا تشاركه أحداً"
+                value={x}
+                onChange={setX}
+                placeholder="أدخل مفتاحك السري (Hex) أو اضغط توليد"
+                onGenerate={() => withPrime((prime) => setX(generatePrivateKey(prime)))}
+              />
+            </SectionCard>
+          </div>
 
-          <SectionCard title="تبادل المفاتيح العامة" icon={<Key className="h-4 w-4" />}>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-sm font-semibold opacity-85">مفتاحي العام (Y)</span>
-                  <span className="mr-1.5 text-xs opacity-50">— أرسله للطرف الآخر</span>
+          {/* Column 2: exchange of public keys + final action */}
+          <div className="flex flex-col gap-4">
+            <SectionCard title="تبادل المفاتيح العامة" grow icon={<Key className="h-4 w-4" />}>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="text-sm font-semibold opacity-85">مفتاحي العام (Y)</span>
+                    <span className="mr-1.5 text-xs opacity-50">— أرسله للطرف الآخر</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <AnimatePresence>
+                      {isCalculating && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 0.6 }}
+                          exit={{ opacity: 0 }}
+                          className="flex items-center gap-1 text-xs"
+                        >
+                          <RefreshCw className="h-3 w-3 animate-spin" />
+                          <span>يحسب…</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                    <button
+                      type="button"
+                      onClick={() => void copy(y, "y")}
+                      disabled={!y}
+                      className={cn(
+                        "flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg transition-colors border",
+                        !y
+                          ? "opacity-30 cursor-not-allowed border-transparent"
+                          : isDark
+                            ? "border-slate-600 text-blue-400 hover:bg-blue-900/40"
+                            : "border-blue-200 text-blue-600 hover:bg-blue-50",
+                      )}
+                    >
+                      {copiedId === "y" ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+                      <span>{copiedId === "y" ? "تم النسخ" : "نسخ"}</span>
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <AnimatePresence>
-                    {isCalculating && (
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 0.6 }}
+                <div
+                  className={cn(
+                    "px-3 py-2.5 rounded-xl border-2 min-h-12 flex items-center font-mono text-xs break-all",
+                    y && "justify-end",
+                    y
+                      ? isDark
+                        ? "border-green-700/70 bg-slate-900/60 text-green-400"
+                        : "border-green-300 bg-green-50/50 text-slate-700"
+                      : yError
+                        ? isDark
+                          ? "border-red-800/60 bg-red-950/20 text-red-400"
+                          : "border-red-200 bg-red-50 text-red-600"
+                        : isDark
+                          ? "border-slate-700/80 bg-slate-900/40 text-slate-500"
+                          : "border-slate-200 bg-slate-50 text-slate-400",
+                  )}
+                >
+                  <AnimatePresence mode="wait">
+                    {y ? (
+                      <motion.span
+                        key={y.slice(0, 8)}
+                        dir="ltr"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="flex items-center gap-1 text-xs"
+                        transition={{ duration: 0.25 }}
                       >
-                        <RefreshCw className="h-3 w-3 animate-spin" />
-                        <span>يحسب…</span>
-                      </motion.div>
+                        {y}
+                      </motion.span>
+                    ) : (
+                      <span className="font-sans">{yError || "سيُحسب تلقائياً بعد إدخال p و a و X"}</span>
                     )}
                   </AnimatePresence>
-                  <button
-                    type="button"
-                    onClick={() => void copy(y, "y")}
-                    disabled={!y}
-                    className={cn(
-                      "flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg transition-colors border",
-                      !y
-                        ? "opacity-30 cursor-not-allowed border-transparent"
-                        : isDark
-                          ? "border-slate-600 text-blue-400 hover:bg-blue-900/40"
-                          : "border-blue-200 text-blue-600 hover:bg-blue-50",
-                    )}
-                  >
-                    {copiedId === "y" ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
-                    <span>{copiedId === "y" ? "تم النسخ" : "نسخ"}</span>
-                  </button>
                 </div>
               </div>
-              <div
-                className={cn(
-                  "px-3 py-2.5 rounded-xl border-2 min-h-12 flex items-center font-mono text-xs break-all",
-                  y
-                    ? isDark
-                      ? "border-green-700/70 bg-slate-900/60 text-green-400"
-                      : "border-green-300 bg-green-50/50 text-slate-700"
-                    : yError
-                      ? isDark
-                        ? "border-red-800/60 bg-red-950/20 text-red-400"
-                        : "border-red-200 bg-red-50 text-red-600"
-                      : isDark
-                        ? "border-slate-700/80 bg-slate-900/40 text-slate-500"
-                        : "border-slate-200 bg-slate-50 text-slate-400",
-                )}
-              >
-                <AnimatePresence mode="wait">
-                  {y ? (
-                    <motion.span
-                      key={y.slice(0, 8)}
-                      dir="ltr"
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                    >
-                      {y}
-                    </motion.span>
-                  ) : (
-                    <span className="font-sans">{yError || "سيُحسب تلقائياً بعد إدخال p و a و X"}</span>
-                  )}
-                </AnimatePresence>
+
+              <div className={cn("flex items-center gap-3 py-1", isDark ? "text-slate-600" : "text-slate-300")}>
+                <div className="flex-1 h-px bg-current opacity-40" />
+                <span className="text-xs opacity-60">أدخل مفتاح الطرف الآخر</span>
+                <div className="flex-1 h-px bg-current opacity-40" />
               </div>
-            </div>
 
-            <div className={cn("flex items-center gap-3 py-1", isDark ? "text-slate-600" : "text-slate-300")}>
-              <div className="flex-1 h-px bg-current opacity-40" />
-              <span className="text-xs opacity-60">أدخل مفتاح الطرف الآخر</span>
-              <div className="flex-1 h-px bg-current opacity-40" />
-            </div>
+              <HexField
+                label="المفتاح العام المستلَم (Y′)"
+                sublabel="من الطرف الآخر"
+                value={yReceived}
+                onChange={setYReceived}
+                placeholder="الصق مفتاح الطرف الآخر هنا (Hex)"
+              />
+            </SectionCard>
 
-            <HexField
-              label="المفتاح العام المستلَم (Y′)"
-              sublabel="من الطرف الآخر"
-              value={yReceived}
-              onChange={setYReceived}
-              placeholder="الصق مفتاح الطرف الآخر هنا (Hex)"
-            />
-          </SectionCard>
-
-          <div>
             <button
               type="button"
               onClick={handleGenerateFinalKey}
@@ -286,14 +292,28 @@ export function DiffieHellmanModal({ isOpen, onClose, onSharedKey }: DiffieHellm
   );
 }
 
-function SectionCard({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
+function SectionCard({
+  title,
+  icon,
+  children,
+  grow = false,
+}: {
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+  grow?: boolean;
+}) {
   const { isDark } = useTheme();
   return (
     <motion.div
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={APPEAR}
-      className={cn("rounded-2xl border overflow-hidden", isDark ? "border-white/8 bg-white/3" : "border-blue-100/80 bg-white")}
+      className={cn(
+        "rounded-2xl border overflow-hidden",
+        grow && "flex-1 flex flex-col",
+        isDark ? "border-white/8 bg-white/3" : "border-blue-100/80 bg-white",
+      )}
       style={isDark ? { boxShadow: "0 2px 16px rgba(0,0,0,0.3)" } : { boxShadow: "0 2px 12px rgba(59,130,246,0.06)" }}
     >
       <div
@@ -310,7 +330,7 @@ function SectionCard({ title, icon, children }: { title: string; icon: ReactNode
         <span className="opacity-80">{icon}</span>
         <span className="text-sm font-semibold tracking-wide">{title}</span>
       </div>
-      <div className="p-4 space-y-4">{children}</div>
+      <div className={cn("p-4 space-y-4", grow && "flex-1 flex flex-col justify-center")}>{children}</div>
     </motion.div>
   );
 }
